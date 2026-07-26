@@ -1,8 +1,19 @@
-# Plataforma centralizada de entornos con Docker
+# Plataforma Docker Lab
 
-Repositorio de portafolio basado en un prototipo desarrollado durante una practica profesional. El objetivo fue centralizar servicios de apoyo para levantar, administrar, monitorear y proteger entornos Docker de forma mas ordenada y reproducible.
+Un laboratorio funcional para preparar, operar, monitorear y revisar entornos Docker desde un flujo más ordenado y reproducible.
 
-El proyecto no se presenta como una plataforma productiva terminada, sino como una primera version funcional/laboratorio orientada a infraestructura, automatizacion, monitoreo y operacion de servicios.
+El proyecto nació a partir de un prototipo desarrollado durante una práctica profesional. Reúne un generador de stacks basado en plantillas, administración visual, proxy inverso, monitoreo y revisión inicial de imágenes con Trivy.
+
+> **Alcance honesto:** es un prototipo/laboratorio funcional sobre un único host Docker. No se presenta como una plataforma productiva terminada ni como una solución completa de seguridad o alta disponibilidad.
+
+## Por dónde empezar
+
+Si es tu primera visita, esta es la ruta más corta para entender el proyecto:
+
+1. Revisa la [validación técnica](docs/validacion-tecnica.md) para ver qué se comprobó realmente.
+2. Explora [`automatizacion/`](automatizacion/) para conocer el generador y sus plantillas.
+3. Consulta los módulos de [monitoreo](monitoring/), [Portainer](portainer/), [proxy inverso](proxy/) y [Trivy](security-trivy/).
+4. Sigue el flujo de ejecución más abajo para levantar una prueba local.
 
 ## Problema que aborda
 
