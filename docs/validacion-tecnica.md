@@ -5,6 +5,8 @@ proyecto de portafolio. La validacion separa lo que puede comprobarse sin
 levantar contenedores de lo que requiere Docker Desktop o un host Linux con
 Docker activo.
 
+> **Nota de revisión 12-10-2026:** este documento conserva resultados históricos. El Compose de Monitoring y el dashboard no están en la copia actual, por lo que esa parte no puede repetirse. La prueba de red/proxy local ya está registrada abajo; sigue pendiente acceso por dominio/TLS. Ver [estado actual](estado-y-limites.md).
+
 ## Entorno revisado
 
 - Windows con WSL2 Ubuntu 22.04.
@@ -255,7 +257,7 @@ make build
 make crear nombre=demo_static stack=static_nginx
 ```
 
-Tambien falta probar un flujo completo con el proxy realmente activo:
+La integración local proxy/stack ya se probó según el apartado anterior. Sigue pendiente la publicación mediante dominio/TLS:
 
 - revisar acceso mediante proxy host;
 - guardar capturas sin informacion sensible.

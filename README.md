@@ -6,6 +6,33 @@ El proyecto nació a partir de un prototipo desarrollado durante una práctica p
 
 > **Alcance honesto:** es un prototipo/laboratorio funcional sobre un único host Docker. No se presenta como una plataforma productiva terminada ni como una solución completa de seguridad o alta disponibilidad.
 
+## Mi aporte y evidencia
+
+Desarrollé el prototipo durante mi práctica profesional y lo utilicé como base de mi trabajo de título. Mi aporte reúne generación de stacks con Python, integración con el proxy, operación visual, monitoreo y documentación.
+
+La medición de 35 minutos manuales en VPS a aproximadamente 1 minuto corresponde a pruebas controladas del trabajo de título. No es un benchmark repetido sobre cualquier equipo ni una medición nueva de esta copia pública.
+
+**Estado de esta copia:** generador, plantillas, proxy, Portainer y módulo Trivy presentes. Monitoring conserva configuraciones Prometheus/Alertmanager, pero faltan su Compose y el dashboard exportado; su README histórico no constituye un despliegue reproducible completo. Consulta [estado y límites](docs/estado-y-limites.md).
+
+## Inicio rápido sin modificar Docker
+
+En Linux/WSL, clona el repositorio en una carpeta de laboratorio:
+
+```bash
+git clone https://github.com/Jose-DC/plataforma-docker-lab.git
+cd plataforma-docker-lab
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r automatizacion/requirements.txt
+PROJECTS_BASE_DIR="$PWD" python3 automatizacion/crearStack.py \
+  -n demo_static -s static_nginx --solo-generar
+docker compose -f demo_static/docker-compose.yml config --quiet
+```
+
+La generación crea `demo_static/` y su `.env`; no crea redes ni contenedores. La validación Compose no requiere daemon. El destino debe ser nuevo: el generador rechaza sobrescribir una carpeta existente.
+
+Para ejecutar servicios, configurar proxy, comprobarlos y recuperar fallas, sigue [la guía de operación](docs/operacion.md). No empezar con todos los módulos a la vez.
+
 ## Por dónde empezar
 
 Si es tu primera visita, esta es la ruta más corta para entender el proyecto:
@@ -74,8 +101,9 @@ red del proyecto.
 La validacion local esta documentada en
 [`docs/validacion-tecnica.md`](docs/validacion-tecnica.md). Hasta ahora se
 comprobo la generacion de las 15 plantillas, la sintaxis del generador Python,
-la validez de los archivos Docker Compose generados y pruebas de runtime con
-Docker Desktop/WSL para los modulos principales.
+la validez de los archivos Docker Compose generados y pruebas históricas de runtime con
+Docker Desktop/WSL. El estado actual de cada módulo se detalla en
+[`docs/estado-y-limites.md`](docs/estado-y-limites.md).
 
 Tambien se probo el flujo completo del generador con una plantilla
 `static_nginx`, incluyendo creacion de red externa, registro en el proxy,

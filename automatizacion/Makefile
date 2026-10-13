@@ -6,6 +6,8 @@ dbv :=
 LANGARG := $(if $(lang),--lang $(lang))
 DBVARG := $(if $(dbv),--dbv $(dbv))
 GENERATEARG := $(if $(solo_generar),--solo-generar)
+# El contenedor usa UID/GID del operador y grupo del socket. El socket permite
+# controlar Docker en el host; solo_generar no evita este montaje en modo Make.
 DOCKER_SOCKET_GID := $(shell stat -c '%g' /var/run/docker.sock 2>/dev/null)
 
 .PHONY: build crear stacks help

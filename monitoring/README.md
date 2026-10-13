@@ -4,7 +4,9 @@ Este modulo levanta un stack basico de monitoreo para revisar metricas del servi
 
 Los paneles quedan publicados solo en `127.0.0.1`, por lo que el acceso recomendado es mediante tunel SSH.
 
-## Servicios incluidos
+> **Estado de la copia pública (12-10-2026):** faltan `docker-compose.yml` y el dashboard exportado. Los servicios y comandos descritos abajo corresponden al diseño y pruebas históricas; no pueden reproducirse todavía desde esta carpeta. Ver [estado y límites](../docs/estado-y-limites.md).
+
+## Servicios previstos
 
 - `prometheus`: recoleccion y consulta de metricas.
 - `grafana`: visualizacion mediante dashboards.

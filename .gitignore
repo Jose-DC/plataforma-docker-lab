@@ -69,6 +69,9 @@ cache/
 Thumbs.db
 .vscode/
 .idea/
+.venv/
+# Entornos ficticios creados al seguir el inicio rapido del README.
+demo_*/
 
 # =====================
 # ---- Trivy ----

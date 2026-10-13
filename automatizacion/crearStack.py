@@ -7,11 +7,14 @@ import shutil
 import subprocess
 from pathlib import Path
 
+# La raiz contiene plantillas, proxy y destinos generados. Make la monta en
+# /srv/proyectosDocker; el modo Python local debe establecer PROJECTS_BASE_DIR.
 DEFAULT_BASE_DIR = Path(os.environ.get("PROJECTS_BASE_DIR", "/srv/proyectosDocker"))
 PROJECT_NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_-]{0,62}$")
 
 
 def available_stacks(base_dir):
+    """Lista solo carpetas con Compose; no levanta ni inspecciona Docker."""
     templates_dir = base_dir / "automatizacion" / "templates"
     if not templates_dir.is_dir():
         return []
@@ -69,6 +72,11 @@ def run(command):
 
 
 def create_environment(args):
+    """Genera un destino nuevo y, salvo solo_generar, opera Docker y el proxy.
+
+    No es transaccional: un error posterior puede dejar archivos, redes o
+    referencias al proxy. Consultar docs/operacion.md antes de reintentar.
+    """
     project_dir = args.base_dir / args.nombre
     template_dir = args.base_dir / "automatizacion" / "templates" / args.stack
     proxy_compose = args.base_dir / "proxy" / "docker-compose.yml"
@@ -90,6 +98,8 @@ def create_environment(args):
         print("Proyecto generado. No se crearon redes ni contenedores.")
         return
 
+    # La red externa conecta aplicacion y proxy. El Compose compartido cambia;
+    # evitar generaciones concurrentes y respaldar ese archivo previamente.
     create_network(args.nombre)
     update_proxy_compose(proxy_compose, args.nombre)
     start_containers(project_dir)
@@ -105,6 +115,11 @@ def replace_project_name(compose_path, project_name):
 
 
 def create_env(args, project_dir):
+    """Crea variables locales y reemplaza marcadores change-me por secretos.
+
+    Conserva valores definidos en la plantilla. No imprimir ni versionar el
+    resultado: los permisos 0600 en POSIX no sustituyen un gestor de secretos.
+    """
     example_path = project_dir / ".env.example"
     env_path = project_dir / ".env"
 
@@ -142,6 +157,7 @@ def create_env(args, project_dir):
 
 
 def generate_secret(key):
+    # Laravel espera APP_KEY con formato base64:; otras variables usan URL-safe.
     if key == "APP_KEY":
         encoded = base64.b64encode(os.urandom(32)).decode("ascii")
         return f"base64:{encoded}"
@@ -149,6 +165,7 @@ def generate_secret(key):
 
 
 def create_network(project_name):
+    """Reutiliza una red existente por nombre, sin validar su configuracion."""
     network = f"proxy_{project_name}_net"
     result = subprocess.run(
         ["docker", "network", "ls", "--format", "{{.Name}}"],
@@ -165,6 +182,10 @@ def create_network(project_name):
 
 
 def update_proxy_compose(compose_path, project_name):
+    """Registra la red del proyecto en el servicio npm y conserva las comillas.
+
+    Modifica el Compose compartido en disco; no configura dominios ni TLS.
+    """
     import ruamel.yaml
 
     yaml = ruamel.yaml.YAML()
@@ -192,11 +213,16 @@ def update_proxy_compose(compose_path, project_name):
 
 
 def start_containers(project_dir):
+    # up -d inicia servicios; no espera health checks ni prueba respuesta HTTP.
     print(f"Iniciando contenedores de {project_dir.name}...")
     run(["docker", "compose", "-f", str(project_dir / "docker-compose.yml"), "up", "-d"])
 
 
 def connect_proxy(project_name):
+    """Conecta el proxy conocido y lo reinicia para aplicar la configuracion.
+
+    El reinicio afecta al proxy compartido, no solo al proyecto nuevo.
+    """
     proxy_container = "infra_nginx_proxy"
     network = f"proxy_{project_name}_net"
     result = subprocess.run(
