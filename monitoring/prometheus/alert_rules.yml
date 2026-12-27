@@ -73,7 +73,7 @@ groups:
           severity: critical
         annotations:
           summary: "Contenedor con CPU critica"
-          description: "El contenedor {{ $labels.name }} esta usando mas del 90% de CPU."
+          description: "El contenedor {{ $labels.name }} usa mas de 0,9 nucleos de CPU en {{ $labels.cpu }}."
 
       - alert: HighContainerMemoryCritical
         expr: container_memory_working_set_bytes{name!="", image!=""} > 943718400
@@ -94,7 +94,7 @@ groups:
           description: "El contenedor {{ $labels.name }} se ha reiniciado mas de 3 veces en los ultimos 15 minutos."
 
       - alert: ContainerDown
-        expr: (time() - timestamp(container_last_seen{name!="", image!="", container_label_com_docker_compose_oneoff!="True"})) > 60
+        expr: (time() - max_over_time(container_last_seen{name!="", image!="", container_label_com_docker_compose_oneoff!="True"}[15m])) > 60
         for: 1m
         labels:
           severity: critical
